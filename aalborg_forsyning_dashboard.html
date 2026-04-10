@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aalborg Forsyning — Mulighedskatalog 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a18; line-height: 1.5; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .header { margin-bottom: 2rem; border-bottom: 1px solid #e0ddd5; padding-bottom: 1rem; }
+    .header h1 { font-size: 22px; font-weight: 600; color: #1a1a18; }
+    .header p { font-size: 13px; color: #6b6b67; margin-top: 4px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+    .metric { background: #fff; border-radius: 10px; border: 1px solid #e8e5dc; padding: 14px 16px; }
+    .metric-label { font-size: 11px; color: #6b6b67; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-size: 28px; font-weight: 600; color: #1a1a18; }
+    .metric-sub { font-size: 11px; color: #9b9b96; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .chart-box { background: #fff; border: 1px solid #e8e5dc; border-radius: 12px; padding: 1.25rem; }
+    .section-title { font-size: 13px; font-weight: 600; color: #1a1a18; margin-bottom: 12px; }
+    .controls { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    .pill { font-size: 12px; padding: 5px 13px; border-radius: 999px; border: 1px solid #d5d2c8; background: #fff; color: #6b6b67; cursor: pointer; transition: all 0.15s; }
+    .pill.active { background: #185FA5; border-color: #185FA5; color: #fff; }
+    .pill:hover:not(.active) { background: #f0ede6; border-color: #b8b5ac; }
+    .table-wrap { background: #fff; border: 1px solid #e8e5dc; border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { background: #f8f6f0; color: #6b6b67; font-weight: 600; padding: 9px 11px; text-align: left; border-bottom: 1px solid #e8e5dc; font-size: 11px; cursor: pointer; white-space: nowrap; user-select: none; }
+    th:hover { color: #1a1a18; }
+    td { padding: 8px 11px; border-bottom: 1px solid #f0ede6; color: #1a1a18; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #faf8f4; }
+    .cat-badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+    .score-bar-wrap { display: flex; align-items: center; gap: 6px; }
+    .score-bar { height: 6px; border-radius: 3px; flex-shrink: 0; }
+    .score-num { font-size: 12px; font-weight: 600; min-width: 20px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .leg-item { display: flex; align-items: center; font-size: 11px; color: #6b6b67; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; flex-shrink: 0; }
+    .search-wrap { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    input[type=search] { font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid #d5d2c8; background: #fff; color: #1a1a18; width: 180px; outline: none; }
+    input[type=search]:focus { border-color: #185FA5; box-shadow: 0 0 0 2px rgba(24,95,165,0.12); }
+    select { font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid #d5d2c8; background: #fff; color: #6b6b67; outline: none; cursor: pointer; }
+    select:focus { border-color: #185FA5; }
+    .detail-panel { background: #f0f6fc; border: 1px solid #b5d4f4; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; display: none; }
+    .detail-panel.visible { display: block; }
+    .detail-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .dim-card { background: #fff; border-radius: 8px; padding: 10px 6px; text-align: center; border: 1px solid #e8e5dc; }
+    .dim-name { font-size: 10px; color: #6b6b67; margin-bottom: 4px; }
+    .dim-score { font-size: 22px; font-weight: 600; }
+    .close-btn { float: right; font-size: 12px; color: #6b6b67; cursor: pointer; background: none; border: none; padding: 2px 6px; border-radius: 4px; }
+    .close-btn:hover { background: #e0ddd5; color: #1a1a18; }
+    .footer { text-align: center; font-size: 11px; color: #9b9b96; padding-top: 1rem; border-top: 1px solid #e8e5dc; margin-top: 1rem; }
+    @media (max-width: 768px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: repeat(4, 1fr); }
+      .search-wrap { margin-left: 0; width: 100%; }
+      input[type=search] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Aalborg Forsyning — Mulighedskatalog 2026</h1>
+    <p>Ressourcestrategi · 54 muligheder evalueret på 8 dimensioner · Maksimum 40 point per mulighed</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Muligheder evalueret</div>
+      <div class="metric-val">54</div>
+      <div class="metric-sub">ekskl. ikke-evaluerede</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Højeste score</div>
+      <div class="metric-val">25</div>
+      <div class="metric-sub">Struvit & Varmepumper internt</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Kategorier</div>
+      <div class="metric-val">8</div>
+      <div class="metric-sub">Biogas til Optimeret rensning</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Laveste score</div>
+      <div class="metric-val">10</div>
+      <div class="metric-sub">Turbiner på spildevand</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="chart-box">
+      <div class="section-title">Gennemsnitlig score per kategori</div>
+      <div class="legend" id="cat-legend"></div>
+      <div style="position: relative; height: 220px;">
+        <canvas id="catChart" role="img" aria-label="Søjlediagram: gennemsnitlig score per kategori">Gennemsnitlig pointsum fordelt på kategorier.</canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="section-title">Top 10 muligheder</div>
+      <div style="position: relative; height: 260px;">
+        <canvas id="topChart" role="img" aria-label="Vandret søjlediagram: top 10 muligheder sorteret efter score">De 10 bedst scorende muligheder.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span style="font-size:13px;font-weight:600;color:#1a1a18;margin-right:4px">Filter:</span>
+    <button class="pill active" onclick="filterCat('alle',this)">Alle</button>
+    <button class="pill" onclick="filterCat('Biogas',this)">Biogas</button>
+    <button class="pill" onclick="filterCat('Biomasse og slam',this)">Biomasse</button>
+    <button class="pill" onclick="filterCat('Fosfor',this)">Fosfor</button>
+    <button class="pill" onclick="filterCat('Andre ressourcer',this)">Andre ressourcer</button>
+    <button class="pill" onclick="filterCat('Styring',this)">Styring</button>
+    <button class="pill" onclick="filterCat('El og varme',this)">El og varme</button>
+    <button class="pill" onclick="filterCat('Rensning',this)">Rensning</button>
+    <div class="search-wrap">
+      <input type="search" id="searchBox" placeholder="Søg mulighed..." oninput="renderTable()">
+      <select id="sortSel" onchange="renderTable()">
+        <option value="sum-desc">Score ↓</option>
+        <option value="sum-asc">Score ↑</option>
+        <option value="name">Navn A–Å</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="detail-panel" class="detail-panel">
+    <button class="close-btn" onclick="closeDetail()">Luk ×</button>
+    <div id="detail-content"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Mulighed</th>
+          <th>Kategori</th>
+          <th title="Klima (0-5)">Klima</th>
+          <th title="Miljø (0-5)">Miljø</th>
+          <th title="Ressourcegenanvendelse (0-5)">Res.</th>
+          <th title="Lokal sundhed (0-5)">Sund.</th>
+          <th title="Arbejdsmiljø (0-5)">Arb.</th>
+          <th title="Technology Readiness Level (0-5)">TRL</th>
+          <th title="Parathed (0-5)">Parat.</th>
+          <th title="Økonomi (0-5)">Økon.</th>
+          <th>Score /40</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Aalborg Forsynings Ressourcestrategi — Mulighedskatalog · Februar 2026 · Krüger &amp; Aalborg Forsyning
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CAT_COLORS = {
+  'Biogas': '#185FA5',
+  'Biomasse og slam': '#0F6E56',
+  'Fosfor': '#BA7517',
+  'Andre ressourcer': '#993C1D',
+  'Energibesparelse': '#534AB7',
+  'Styring': '#3B6D11',
+  'El og varme': '#993556',
+  'Rensning': '#5F5E5A'
+};
+
+const DIM_LABELS = ['Klima','Miljø','Res.','Sund.','Arb.','TRL','Parat.','Økon.'];
+
+const DATA = [
+  {id:'5.1', name:'Biofuelproduktion fra metan', cat:'Biogas', dims:[2,2,1,1,1,5,4,1], sum:17},
+  {id:'5.2', name:'Bygas', cat:'Biogas', dims:[3,2,1,2,1,5,3,1], sum:18},
+  {id:'5.3', name:'Opgradering af biogas til naturgas', cat:'Biogas', dims:[2,1,1,1,1,5,4,1], sum:16},
+  {id:'5.4', name:'Gas til transport', cat:'Biogas', dims:[3,2,1,3,1,5,3,1], sum:19},
+  {id:'5.5', name:'Metanasering af CO2', cat:'Biogas', dims:[5,1,5,1,0,4,3,2], sum:21},
+  {id:'5.6', name:'Biogasdrevne komponenter', cat:'Biogas', dims:[1,1,2,1,1,5,3,0], sum:14},
+  {id:'5.7', name:'Elovac – opløste gasser', cat:'Biogas', dims:[2,2,2,2,1,5,4,0], sum:18},
+  {id:'6.1', name:'Produktion af biobrændsel (granulat)', cat:'Biomasse og slam', dims:[1,1,1,1,1,5,4,2], sum:16},
+  {id:'6.2', name:'Genanvendelse af cellulose', cat:'Biomasse og slam', dims:[2,2,1,1,0,5,3,2], sum:16},
+  {id:'6.3', name:'Udrådning af madaffald (KOD)', cat:'Biomasse og slam', dims:[4,2,2,1,1,5,4,0], sum:19},
+  {id:'6.4', name:'Køkkenkværn – KOD håndtering', cat:'Biomasse og slam', dims:[2,0,1,0,1,5,3,5], sum:17},
+  {id:'6.5', name:'Termisk hydrolyse', cat:'Biomasse og slam', dims:[0,1,1,1,1,5,3,1], sum:13},
+  {id:'6.6', name:'Bioolieproduktion HTL', cat:'Biomasse og slam', dims:[2,0,1,1,1,2,3,4], sum:14},
+  {id:'6.7', name:'Bioolieproduktion mikrobølge cracking', cat:'Biomasse og slam', dims:[2,1,1,1,1,2,3,4], sum:15},
+  {id:'6.8', name:'Dimetylæter-produktion', cat:'Biomasse og slam', dims:[2,2,2,1,1,1,3,4], sum:16},
+  {id:'6.9', name:'Termisk forgasning', cat:'Biomasse og slam', dims:[2,0,1,1,0,4,3,2], sum:13},
+  {id:'6.10', name:'Pyrolyse af slam til biochar', cat:'Biomasse og slam', dims:[2,1,1,1,1,5,3,2], sum:16},
+  {id:'6.12', name:'Én fælles slamhåndtering Nordjylland', cat:'Biomasse og slam', dims:[1,3,0,3,1,5,4,null], sum:17},
+  {id:'6.13', name:'Roterovn', cat:'Biomasse og slam', dims:[1,1,5,1,0,4,2,3], sum:17},
+  {id:'6.14', name:'BioCoTM bæltetørringsanlæg', cat:'Biomasse og slam', dims:[0,1,1,1,0,5,3,5], sum:16},
+  {id:'6.15', name:'Tallerkentørrer', cat:'Biomasse og slam', dims:[0,1,1,1,0,5,3,5], sum:16},
+  {id:'6.16', name:'3ién-tank', cat:'Biomasse og slam', dims:[3,3,2,1,2,5,5,1], sum:22},
+  {id:'7.1', name:'Struvit fra spildevand', cat:'Fosfor', dims:[3,2,3,3,1,5,5,3], sum:25},
+  {id:'7.2a', name:'Fosfor: Monoforbrænding + kemisk P-genvinding', cat:'Fosfor', dims:[2,2,5,2,0,2,2,0], sum:15},
+  {id:'7.2b', name:'Fosfor: Pyrolyse/HTL + P-genvinding', cat:'Fosfor', dims:[2,2,4,2,0,2,4,0], sum:16},
+  {id:'7.3a', name:'Fosforfrigivelse – HTC hydrotermisk carbonisering', cat:'Fosfor', dims:[3,2,5,3,1,4,4,2], sum:24},
+  {id:'7.3b', name:'Fosforfrigivelse – CO2-ekstraktion', cat:'Fosfor', dims:[2,2,5,2,1,2,4,2], sum:20},
+  {id:'7.4', name:'Havvand som Mg-kilde til struvitfældning', cat:'Fosfor', dims:[2,2,2,1,1,3,4,2], sum:17},
+  {id:'7.5', name:'Fosforgenvinding med Vivimag', cat:'Fosfor', dims:[1,2,5,1,1,2,2,0], sum:14},
+  {id:'8.1', name:'Recirkulering af luft til luftningstanke', cat:'Andre ressourcer', dims:[2,1,2,1,2,5,4,2], sum:19},
+  {id:'8.2a', name:'Produktion og høst af alger (integreret)', cat:'Andre ressourcer', dims:[3,1,4,1,1,3,3,3], sum:19},
+  {id:'8.2b', name:'Produktion og høst af alger (separat)', cat:'Andre ressourcer', dims:[3,1,4,1,1,3,3,3], sum:19},
+  {id:'8.3', name:'Recirkulering af forbrugsstoffer (jern)', cat:'Andre ressourcer', dims:[2,1,5,1,1,2,2,0], sum:14},
+  {id:'8.5', name:'Ingen kemikalier – kun biologi', cat:'Andre ressourcer', dims:[2,0,1,1,1,5,1,5], sum:16},
+  {id:'8.6', name:'C/N/P-prioritering + kulstofhøst', cat:'Andre ressourcer', dims:[3,1,2,2,0,5,4,2], sum:19},
+  {id:'8.7', name:'Okkerslam som erstatning for FeCl3', cat:'Andre ressourcer', dims:[2,2,2,1,1,1,2,2], sum:13},
+  {id:'8.8', name:'Beluftning med overskuds-ilt fra PtX', cat:'Andre ressourcer', dims:[3,2,2,1,0,3,3,1], sum:15},
+  {id:'8.9', name:'Renset spildevand til teknisk vand', cat:'Andre ressourcer', dims:[0,1,1,1,1,5,3,null], sum:12},
+  {id:'10.2', name:'SMART RA: Algoritmer + Machine Learning', cat:'Styring', dims:[2,3,2,2,2,3,4,4], sum:22},
+  {id:'10.3', name:'SMART Energy', cat:'Styring', dims:[3,1,3,1,1,2,4,4], sum:19},
+  {id:'10.4', name:'Samstyring afløbssystem + ML', cat:'Styring', dims:[2,4,1,2,1,5,4,4], sum:23},
+  {id:'10.5', name:'Sammenkobling RAØ og RAV', cat:'Styring', dims:[2,2,1,2,1,5,3,0], sum:16},
+  {id:'10.6', name:'Online DNA – styring af RA', cat:'Styring', dims:[2,2,1,2,1,3,3,5], sum:19},
+  {id:'10.7', name:'Lattergaskontrollering', cat:'Styring', dims:[5,1,1,1,1,5,5,null], sum:19},
+  {id:'11.1', name:'Varmepumper internt', cat:'El og varme', dims:[3,3,4,1,1,5,5,3], sum:25},
+  {id:'11.3', name:'Overskudsvarme fra slamtørringsanlæg', cat:'El og varme', dims:[2,3,5,1,1,4,4,3], sum:23},
+  {id:'11.4', name:'Solceller', cat:'El og varme', dims:[2,1,5,1,1,5,4,4], sum:23},
+  {id:'11.5', name:'Solfangere', cat:'El og varme', dims:[2,1,5,1,2,5,3,3], sum:22},
+  {id:'11.6', name:'Turbiner på spildevand', cat:'El og varme', dims:[1,1,1,1,1,5,0,0], sum:10},
+  {id:'11.7', name:'El til græsslåning, biler og PlusBus', cat:'El og varme', dims:[2,2,1,1,1,5,4,4], sum:20},
+  {id:'11.8', name:'Vindmøller', cat:'El og varme', dims:[4,1,1,0,1,5,3,3], sum:18},
+  {id:'11.9', name:'Vedvarende energi uafhæng. af slam', cat:'El og varme', dims:[1,1,1,1,1,5,3,2], sum:15},
+  {id:'12.1', name:'Anammox rejektvandsrensning', cat:'Rensning', dims:[1,1,2,1,1,5,4,3], sum:18},
+  {id:'12.2', name:'Nanobobler', cat:'Rensning', dims:[2,2,1,1,2,5,3,4], sum:20},
+  {id:'12.3', name:'MABR – Membrane Aerated Biofilm Reactor', cat:'Rensning', dims:[3,1,1,1,1,5,5,0], sum:17},
+  {id:'12.4', name:'Skærpede fosfor-krav – 3. rensetrin', cat:'Rensning', dims:[1,4,1,1,1,5,5,1], sum:19},
+  {id:'12.5', name:'MFS-fjernelse med ozon – 4. rensetrin', cat:'Rensning', dims:[0,4,1,3,0,5,3,0], sum:16},
+  {id:'12.6', name:'PFAS kildeopsporing', cat:'Rensning', dims:[1,3,1,3,1,4,4,5], sum:22},
+  {id:'12.7', name:'PFAS teknologier på renseanlæg', cat:'Rensning', dims:[0,2,1,2,0,3,3,0], sum:11},
+  {id:'12.8', name:'Patogener og AMR overvågning', cat:'Rensning', dims:[1,3,1,3,1,2,2,0], sum:13},
+  {id:'12.9', name:'MFS-fjernelse med Zymatic – 4. rensetrin', cat:'Rensning', dims:[0,3,1,3,1,2,2,0], sum:13},
+];
+
+let currentCat = 'alle';
+
+function getCatKey(cat) {
+  if (cat === 'Fosfor-genanvendelse' || cat === 'Fosfor') return 'Fosfor';
+  if (cat === 'Udnyttelse af andre ressourcer' || cat === 'Andre ressourcer') return 'Andre ressourcer';
+  if (cat === 'Styring og optimering' || cat === 'Styring') return 'Styring';
+  if (cat === 'Optimeret rensning' || cat === 'Rensning') return 'Rensning';
+  return cat;
+}
+
+function scoreColor(s) {
+  if (s >= 23) return '#185FA5';
+  if (s >= 20) return '#0F6E56';
+  if (s >= 17) return '#BA7517';
+  return '#6b6b67';
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function getFiltered() {
+  let d = DATA.slice();
+  if (currentCat !== 'alle') {
+    d = d.filter(x => getCatKey(x.cat) === currentCat || x.cat.includes(currentCat));
+  }
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  if (q) d = d.filter(x => x.name.toLowerCase().includes(q) || x.id.includes(q));
+  const s = document.getElementById('sortSel').value;
+  if (s === 'sum-desc') d.sort((a,b) => b.sum - a.sum);
+  else if (s === 'sum-asc') d.sort((a,b) => a.sum - b.sum);
+  else d.sort((a,b) => a.name.localeCompare(b.name, 'da'));
+  return d;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const rows = getFiltered();
+  tbody.innerHTML = rows.map(r => {
+    const barW = Math.round((r.sum / 40) * 64);
+    const col = scoreColor(r.sum);
+    const catCol = CAT_COLORS[getCatKey(r.cat)] || '#6b6b67';
+    const dims = r.dims.map((v) =>
+      v === null
+        ? '<td style="text-align:center;color:#9b9b96">—</td>'
+        : `<td style="text-align:center;font-size:12px;font-weight:${v>=4?'600':'400'};color:${v>=4?col:'#1a1a18'}">${v}</td>`
+    ).join('');
+    return `<tr onclick="showDetail('${r.id}')" style="cursor:pointer" title="Klik for detaljer">
+      <td style="font-size:11px;color:#6b6b67;white-space:nowrap">${r.id}</td>
+      <td style="font-size:12.5px;max-width:240px">${r.name}</td>
+      <td><span class="cat-badge" style="background:${catCol}20;color:${catCol};border:1px solid ${catCol}44">${getCatKey(r.cat)}</span></td>
+      ${dims}
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar" style="width:${barW}px;background:${col}"></div>
+          <span class="score-num" style="color:${col}">${r.sum}</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function showDetail(id) {
+  const r = DATA.find(x => x.id === id);
+  if (!r) return;
+  const panel = document.getElementById('detail-panel');
+  const catCol = CAT_COLORS[getCatKey(r.cat)] || '#6b6b67';
+  const dimCards = r.dims.map((v, i) => {
+    const col = v >= 4 ? '#185FA5' : v >= 2 ? '#0F6E56' : '#6b6b67';
+    return `<div class="dim-card">
+      <div class="dim-name">${DIM_LABELS[i]}</div>
+      <div class="dim-score" style="color:${v===null?'#9b9b96':col}">${v===null?'—':v}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-size:11px;color:#6b6b67">${r.id}</span>
+      <strong style="font-size:15px;font-weight:600;color:#1a1a18">${r.name}</strong>
+      <span class="cat-badge" style="background:${catCol}20;color:${catCol};border:1px solid ${catCol}44">${getCatKey(r.cat)}</span>
+      <span style="margin-left:auto;font-size:22px;font-weight:700;color:${scoreColor(r.sum)}">${r.sum} <span style="font-size:13px;font-weight:400;color:#6b6b67">/ 40 point</span></span>
+    </div>
+    <div class="detail-grid">${dimCards}</div>
+    <div style="font-size:11px;color:#9b9b96;margin-top:10px">Scoring: 0 = dårligst · 5 = bedst &nbsp;·&nbsp; Klik på en anden række for at se detaljer</div>
+  `;
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('visible');
+}
+
+function buildCatChart() {
+  const cats = ['Biogas','Biomasse og slam','Fosfor','Andre ressourcer','Styring','El og varme','Rensning'];
+  const shortCats = ['Biogas','Biomasse','Fosfor','Andre res.','Styring','El/Varme','Rensning'];
+  const avgs = cats.map(cat => {
+    const items = DATA.filter(x => getCatKey(x.cat) === cat || x.cat.includes(cat));
+    return Math.round((items.reduce((a,b) => a + b.sum, 0) / items.length) * 10) / 10;
+  });
+  const colors = cats.map(c => CAT_COLORS[c] || '#888');
+  const legend = document.getElementById('cat-legend');
+  cats.forEach((c, i) => {
+    const el = document.createElement('span');
+    el.className = 'leg-item';
+    el.innerHTML = `<span class="dot" style="background:${colors[i]}"></span>${shortCats[i]}`;
+    legend.appendChild(el);
+  });
+  new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: {
+      labels: shortCats,
+      datasets: [{ data: avgs, backgroundColor: colors, borderRadius: 4, borderSkipped: false }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Gns. ${ctx.raw} pt` } } },
+      scales: {
+        y: { min: 0, max: 28, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+function buildTopChart() {
+  const top10 = DATA.slice().sort((a,b) => b.sum - a.sum).slice(0, 10);
+  new Chart(document.getElementById('topChart'), {
+    type: 'bar',
+    data: {
+      labels: top10.map(x => x.name.length > 30 ? x.name.slice(0,28) + '…' : x.name),
+      datasets: [{
+        data: top10.map(x => x.sum),
+        backgroundColor: top10.map(x => CAT_COLORS[getCatKey(x.cat)] || '#888'),
+        borderRadius: 3,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw} / 40 pt` } } },
+      scales: {
+        x: { min: 0, max: 30, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { font: { size: 11 } } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: false } }
+      }
+    }
+  });
+}
+
+renderTable();
+buildCatChart();
+buildTopChart();
+</script>
+</body>
+</html>
